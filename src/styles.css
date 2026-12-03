@@ -239,20 +239,21 @@ main section[id] { scroll-margin-top: 1rem; }
 .intro-panel > section:last-child { min-height: auto; }
 .horizontal-panel section > .site-container { padding-top: clamp(1.5rem, 5vh, 3rem); padding-bottom: clamp(1.5rem, 5vh, 3rem); }
 .horizontal-panel #topo img { max-height: 52vh; }
-.horizontal-panel #equipe { justify-content: start; }
-.horizontal-panel #equipe > .site-container:not(:first-child) { gap: 2rem; }
-.horizontal-panel #equipe img, .horizontal-panel #equipe .aspect-square { max-width: 14rem; }
-.footer-panel { background: var(--ink); display: grid; align-content: center; }
+.footer-panel { background: var(--ink); display: grid; align-content: safe center; }
 .scroll-controls { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.5rem; padding: .5rem clamp(1rem, 4vw, 2rem); padding-bottom: max(.5rem, env(safe-area-inset-bottom)); background: var(--background); border-top: 1px solid var(--border); }
-.scroll-button { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border: 1px solid var(--border); border-radius: 999px; color: var(--ink); }
+.scroll-button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 1px solid var(--border); border-radius: 999px; color: var(--ink); }
 .scroll-button:hover { background: var(--cream); }
 .scroll-button:disabled { opacity: .3; cursor: default; }
 .scroll-progress { height: 2px; background: var(--border); position: absolute; top: -1px; left: 0; width: 100%; }
 .scroll-progress > span { display: block; height: 100%; background: var(--ember); }
-.horizontal-site .animate-pulse-ring { bottom: 5rem; }
 @media (max-width: 639px) { .scroll-controls { justify-content: center; } .horizontal-panel #topo .site-container { gap: 1.5rem; } }
 @media (prefers-reduced-motion: no-preference) { .scroll-progress > span { transition: width .35s ease; } }
 
 /* Clique no menu: a tela entra de uma vez, sem rolar pelas outras. */
 @keyframes panel-jump { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: no-preference) { .panel-jump { animation: panel-jump 380ms cubic-bezier(.22, 1, .36, 1) both; } }
+
+/* Foco visível também sobre o fundo laranja. */
+.bg-ember:focus-visible, .bg-ember :focus-visible { outline-color: var(--ink); }
+/* Texto selecionável e alvos de toque confortáveis. */
+@media (pointer: coarse) { .scroll-button { width: 3rem; height: 3rem; } }
