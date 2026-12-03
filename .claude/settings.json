@@ -1,0 +1,21 @@
+{
+  "enableAllProjectMcpServers": true,
+  "enabledPlugins": {
+    "frontend-design@claude-plugins-official": true,
+    "text2animate@tom-pettit": true
+  },
+  "extraKnownMarketplaces": {
+    "claude-plugins-official": {
+      "source": {
+        "source": "github",
+        "repo": "anthropics/claude-plugins-official"
+      }
+    },
+    "tom-pettit": {
+      "source": {
+        "source": "github",
+        "repo": "tom-pettit/text2animate"
+      }
+    }
+  }
+}
