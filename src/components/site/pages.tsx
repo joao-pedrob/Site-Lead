@@ -1,7 +1,7 @@
 import { horizontalWheelDelta } from "@/lib/horizontal-scroll";
 import { useEffect, useRef, useState } from "react";
 import {
-  Wrench, Cog, ShieldCheck, Truck, Phone, MapPin, MessageCircle,
+  ShieldCheck, Truck, Phone, MapPin, MessageCircle,
   ArrowRight, Clock, Star, Send,
 } from "lucide-react";
 import { z } from "zod";
@@ -41,7 +41,12 @@ const TIPOS_SERVICO = [
 ];
 
 
-const pages = [{to: '/#topo', label: 'Início'}, {to: '/#servicos', label: 'Serviços'}, {to: '/#diferenciais', label: 'Sobre'}, {to: '/#contato', label: 'Contato'}] as const;
+const pages = [
+  {to: '/#topo', label: 'Início', range: [0, 0]},
+  {to: '/#servicos', label: 'Serviços', range: [1, 2]},
+  {to: '/#diferenciais', label: 'Sobre', range: [3, 5]},
+  {to: '/#contato', label: 'Contato', range: [6, 7]},
+] as const;
 export function SiteLayout({children}: {children: React.ReactNode}) {
   const contentRef = useRef<HTMLElement>(null);
   const [active, setActive] = useState(0);
@@ -87,13 +92,20 @@ export function SiteLayout({children}: {children: React.ReactNode}) {
       wheelTotal = 0;
       wheelLockedUntil = now + 650;
     };
-    const syncHash = () => {
+    const syncHash = (animate = true) => {
       const id = window.location.hash.slice(1);
       const target = id ? document.getElementById(id) : null;
       const panel = target?.closest<HTMLElement>('.horizontal-panel');
       if (!panel || !root.contains(panel)) return;
-      root.scrollTo({left: panel.offsetLeft - root.offsetLeft, behavior: preference.matches ? 'instant' : 'smooth'});
+      // Clique no menu abre a tela direto, sem passar pelas outras.
+      root.scrollTo({left: panel.offsetLeft - root.offsetLeft, behavior: 'instant'});
+      if (animate && !preference.matches) {
+        panel.classList.remove('panel-jump');
+        void panel.offsetWidth;
+        panel.classList.add('panel-jump');
+      }
     };
+    const onHash = () => syncHash();
     const onLink = (event: MouseEvent) => {
       if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       const target = event.target instanceof Element ? event.target.closest('a') : null;
@@ -121,8 +133,8 @@ export function SiteLayout({children}: {children: React.ReactNode}) {
     root.addEventListener('wheel', onWheel, {passive: false});
     root.addEventListener('scroll', onScroll, {passive: true});
     document.addEventListener('click', onLink);
-    window.addEventListener('hashchange', syncHash);
-    const initialFrame = requestAnimationFrame(syncHash);
+    window.addEventListener('hashchange', onHash);
+    const initialFrame = requestAnimationFrame(() => syncHash(false));
     const targets = Array.from(root.querySelectorAll<HTMLElement>('section > .site-container > *, .horizontal-panel > .site-container > *'));
     const observer = typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver(entries => {
       for (const entry of entries) {
@@ -147,7 +159,7 @@ export function SiteLayout({children}: {children: React.ReactNode}) {
       root.removeEventListener('wheel', onWheel);
       root.removeEventListener('scroll', onScroll);
       document.removeEventListener('click', onLink);
-      window.removeEventListener('hashchange', syncHash);
+      window.removeEventListener('hashchange', onHash);
       preference.removeEventListener('change', showAll);
       cancelAnimationFrame(frame);
       cancelAnimationFrame(initialFrame);
@@ -160,7 +172,7 @@ export function SiteLayout({children}: {children: React.ReactNode}) {
     };
   }, []);
   return <><Toaster richColors position="top-center" /><div className="horizontal-site bg-background text-foreground">
-    <Nav />
+    <Nav active={active} />
     <main id="conteudo" ref={contentRef} className="horizontal-track" tabIndex={0} aria-label="Conteúdo com rolagem horizontal" onKeyDown={event => {
       if ((event.target as HTMLElement).closest('input, textarea, select, button, a, [role="combobox"], [contenteditable]') || event.altKey || event.ctrlKey || event.metaKey) return;
       if (event.key === 'ArrowRight' || event.key === 'PageDown') { event.preventDefault(); moveTo(active + 1); }
@@ -181,17 +193,17 @@ export function SiteLayout({children}: {children: React.ReactNode}) {
   </div></>;
 }
 
-function Nav() {
+function Nav({active}: {active: number}) {
   const [open, setOpen] = useState(false);
   return <header className="sticky top-0 z-40 bg-background/95 backdrop-blur-md border-b border-border">
     <a href="#conteudo" className="sr-only focus:not-sr-only focus:block focus:p-3">Pular para o conteúdo</a>
     <div className="site-container flex min-h-20 items-center justify-between gap-4 py-3">
-      <a href="/#topo" onClick={() => setOpen(false)} className="flex min-w-0 items-center gap-3"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-gradient-ember"><Truck className="h-5 w-5 text-ink" /></span><span className="font-display font-bold text-ink text-lg sm:text-xl leading-tight max-w-64">Manutenção elétrica e a combustão</span></a>
-      <nav aria-label="Navegação principal" className="hidden md:flex items-center gap-6 text-sm font-semibold">{pages.map(p => <a key={p.to} href={p.to} className="py-2 hover:text-ember">{p.label}</a>)}</nav>
-      <a href={'https://wa.me/' + WHATSAPP_NUMBER} target="_blank" rel="noopener noreferrer" className="hidden lg:inline-flex items-center gap-2 rounded-full bg-ink text-cream px-4 py-2 text-sm font-semibold"><MessageCircle className="h-4 w-4" /> WhatsApp</a>
-      <button type="button" aria-label={open ? 'Fechar menu' : 'Abrir menu'} aria-expanded={open} aria-controls="menu-mobile" onClick={() => setOpen(!open)} className="md:hidden rounded-lg border border-border p-3 shrink-0">{open ? 'Fechar' : 'Menu'}</button>
+      <a href="/#topo" onClick={() => setOpen(false)} className="flex min-w-0 items-center gap-3"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-sm bg-amber"><Truck className="h-5 w-5 text-ink" /></span><span className="font-display font-bold text-ink text-lg sm:text-xl leading-tight max-w-64">Manutenção elétrica e a combustão</span></a>
+      <nav aria-label="Navegação principal" className="hidden md:flex items-center gap-6 text-sm font-semibold">{pages.map(p => { const on = active >= p.range[0] && active <= p.range[1]; return <a key={p.to} href={p.to} aria-current={on ? 'page' : undefined} className={'py-2 border-b-2 transition-colors hover:text-ember ' + (on ? 'border-ember text-ink' : 'border-transparent text-ink-soft')}>{p.label}</a>; })}</nav>
+      <a href={'https://wa.me/' + WHATSAPP_NUMBER} target="_blank" rel="noopener noreferrer" className="hidden lg:inline-flex items-center gap-2 rounded-sm bg-ink text-cream px-4 py-2 text-sm font-semibold"><MessageCircle className="h-4 w-4" /> WhatsApp</a>
+      <button type="button" aria-label={open ? 'Fechar menu' : 'Abrir menu'} aria-expanded={open} aria-controls="menu-mobile" onClick={() => setOpen(!open)} className="md:hidden rounded-sm border border-border p-3 shrink-0">{open ? 'Fechar' : 'Menu'}</button>
     </div>
-    {open && <nav id="menu-mobile" aria-label="Navegação no celular" className="site-container md:hidden flex flex-col pb-4">{pages.map(p => <a key={p.to} href={p.to} onClick={() => setOpen(false)} className="rounded-lg px-3 py-3 font-semibold hover:bg-muted">{p.label}</a>)}</nav>}
+    {open && <nav id="menu-mobile" aria-label="Navegação no celular" className="site-container md:hidden flex flex-col pb-4">{pages.map(p => <a key={p.to} href={p.to} onClick={() => setOpen(false)} className="rounded-sm px-3 py-3 font-semibold hover:bg-muted">{p.label}</a>)}</nav>}
   </header>;
 }
 export function HomePage() { return <SiteLayout><div className="horizontal-panel intro-panel"><Hero /><LogosStrip /></div><div className="horizontal-panel"><Services /></div><div className="horizontal-panel"><HowItWorks /></div><div className="horizontal-panel"><WhyUs /></div><div className="horizontal-panel"><Testimonials /></div><div className="horizontal-panel"><Team /></div><div className="horizontal-panel"><LeadForm /></div></SiteLayout>; }
@@ -199,10 +211,6 @@ export function HomePage() { return <SiteLayout><div className="horizontal-panel
 function Hero() {
   return (
     <section id="topo" className="relative overflow-hidden">
-      <div className="absolute inset-0 -z-10">
-        <div className="absolute -top-32 -right-32 h-[480px] w-[480px] rounded-full bg-gradient-ember opacity-30 blur-3xl" />
-        <div className="absolute bottom-0 -left-40 h-[420px] w-[420px] rounded-full bg-secondary/20 blur-3xl" />
-      </div>
       <div className="site-container py-12 lg:py-16 grid lg:grid-cols-[1.05fr_1fr] gap-12 lg:gap-16 items-center">
         <div>
           <p className="text-sm font-semibold text-ink-soft tracking-wide">
@@ -210,31 +218,27 @@ function Hero() {
             Fortaleza e região metropolitana · desde 2008
           </p>
           <h1 className="mt-4 text-4xl sm:text-5xl lg:text-[64px] leading-[1.02] font-bold text-balance text-ink">
-            Sua empilhadeira <span className="relative inline-block">
-              <span className="relative z-10">parada</span>
-              <span className="absolute inset-x-0 bottom-1 h-3 bg-amber/70 -z-0 rounded" />
-            </span> custa caro.
+            Empilhadeira parada não carrega nada.{" "}
             <br className="hidden sm:block" />
-            <span className="text-ember">Rodando de novo ainda hoje.</span>
+            <span className="text-ember">A gente resolve.</span>
           </h1>
           <p className="mt-6 text-lg text-ink-soft max-w-xl leading-relaxed">
             Peças originais, manutenção preventiva e reparos rápidos para sua frota. Solicite orçamento e fale direto com um técnico em minutos.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer"
-              className="group inline-flex items-center gap-2 rounded-full bg-gradient-ember text-ink px-6 py-3.5 text-sm font-semibold shadow-ember hover:scale-[1.02] transition-transform">
+              className="group inline-flex items-center gap-2 rounded-sm bg-amber text-ink px-6 py-3.5 text-sm font-semibold shadow-plate hover:-translate-y-0.5 transition-transform">
               <MessageCircle className="h-4 w-4" /> Falar no WhatsApp
             </a>
-            <a href="/#contato" className="group inline-flex items-center gap-2 rounded-full border border-ink/15 text-ink px-6 py-3.5 text-sm font-semibold hover:bg-ink/5 transition-colors">
+            <a href="/#contato" className="group inline-flex items-center gap-2 rounded-sm border border-ink/15 text-ink px-6 py-3.5 text-sm font-semibold hover:bg-ink/5 transition-colors">
               Solicitar orçamento
               <ArrowRight className="h-4 w-4 group-hover:translate-x-0.5 transition-transform" />
             </a>
           </div>
         </div>
         <div className="relative">
-          <div className="relative aspect-[4/3] rounded-3xl overflow-hidden shadow-ember">
+          <div className="relative aspect-[4/3] overflow-hidden border-2 border-ink shadow-plate">
             <img src={heroImg} alt="Empilhadeira laranja em galpão iluminado" className="h-full w-full object-cover" width={1600} height={1200} />
-            <div className="absolute inset-0 bg-gradient-to-tr from-ink/30 via-transparent to-transparent" />
           </div>
         </div>
       </div>
@@ -247,7 +251,7 @@ function LogosStrip() {
   const brands = ["Toyota", "Hyster", "Yale", "Linde", "Still", "Crown"];
   return (
     <section className="border-y border-border bg-cream/60">
-      <div className="site-container py-8 flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
+      <div className="site-container py-8 flex flex-wrap items-center justify-between gap-x-8 gap-y-4" style={{paddingRight: "max(6.5rem, 4vw)"}}>
         <span className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Trabalhamos com</span>
         <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
           {brands.map((b) => (
@@ -263,20 +267,17 @@ function LogosStrip() {
 function Services() {
   const items = [
     {
-      icon: Cog,
       title: "Peças originais e paralelas",
       desc: "Estoque amplo de filtros, garfos, correntes, bombas hidráulicas e componentes elétricos para todas as marcas.",
       tag: "Pronta entrega",
       img: partsImg,
     },
     {
-      icon: ShieldCheck,
       title: "Manutenção elétrica e a combustão",
       desc: "Manutenção preventiva de empilhadeiras elétricas e a combustão, com checklist completo para evitar paradas e prolongar a vida útil da máquina.",
       tag: "Plano mensal",
     },
     {
-      icon: Wrench,
       title: "Reparos e diagnóstico",
       desc: "Equipe técnica para reparos hidráulicos, motor, transmissão e sistema elétrico — atendimento no local.",
       tag: "Atendimento in loco",
@@ -296,10 +297,10 @@ function Services() {
         </div>
 
         <div className="mt-12 grid md:grid-cols-3 gap-5">
-          {items.map((it) => (
+          {items.map((it, i) => (
             <article
               key={it.title}
-              className={`group relative overflow-hidden rounded-3xl border border-border bg-card p-7 hover:shadow-ember transition-all duration-500 `}
+              className="group relative overflow-hidden border-t-4 border-ink bg-card p-7 hover:shadow-plate transition-shadow duration-300"
             >
               {it.img && (
                 <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
@@ -308,13 +309,11 @@ function Services() {
                 </div>
               )}
               <div className="relative">
-                <div className="flex items-start justify-between">
-                  <it.icon className="h-7 w-7 text-ember" strokeWidth={1.75} />
-                  <span className="text-[10px] uppercase tracking-wider font-semibold rounded-full bg-amber/30 text-ink px-2.5 py-1 group-hover:bg-amber/90">
-                    {it.tag}
-                  </span>
+                <div className="flex items-baseline justify-between">
+                  <span className="font-display text-5xl font-bold text-ember group-hover:text-amber">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="font-mono text-[11px] uppercase tracking-wider text-ink-soft group-hover:text-cream/80">{it.tag}</span>
                 </div>
-                <h3 className={`mt-6 text-xl font-bold text-ink transition-colors ${it.img ? "group-hover:text-cream" : ""}`}>
+                <h3 className={`mt-5 text-xl font-bold text-ink transition-colors ${it.img ? "group-hover:text-cream" : ""}`}>
                   {it.title}
                 </h3>
                 <p className={`mt-2 text-sm text-ink-soft transition-colors leading-relaxed ${it.img ? "group-hover:text-cream/80" : ""}`}>
@@ -341,11 +340,7 @@ function HowItWorks() {
     { n: "04", title: "Realizamos o serviço", desc: "Entrega da peça ou atendimento técnico no local combinado." },
   ];
   return (
-    <section id="como-funciona" className="py-14 sm:py-20 bg-gradient-ink text-cream relative overflow-hidden">
-      <div className="absolute inset-0 opacity-[0.08]" style={{
-        backgroundImage: "radial-gradient(circle at 1px 1px, white 1px, transparent 0)",
-        backgroundSize: "32px 32px",
-      }} />
+    <section id="como-funciona" className="py-14 sm:py-20 bg-ink text-cream relative overflow-hidden">
       <div className="relative site-container">
         <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
           <div>
@@ -358,16 +353,11 @@ function HowItWorks() {
           </p>
         </div>
         <div className="mt-14 grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {steps.map((s, i) => (
-            <div key={s.n} className="relative">
+          {steps.map((s) => (
+            <div key={s.n} className="relative border-t border-cream/25 pt-4">
               <div className="font-display text-6xl font-bold text-ember">{s.n}</div>
               <h3 className="mt-3 text-xl font-bold">{s.title}</h3>
               <p className="mt-2 text-sm text-cream/70 leading-relaxed">{s.desc}</p>
-              {i < steps.length - 1 && (
-                <div className="hidden lg:block absolute top-7 right-0 translate-x-1/2 text-cream/30">
-                  <ArrowRight className="h-5 w-5" />
-                </div>
-              )}
             </div>
           ))}
         </div>
@@ -387,7 +377,7 @@ function WhyUs() {
   return (
     <section id="diferenciais" className="py-14 sm:py-20">
       <div className="site-container grid lg:grid-cols-2 gap-12 items-center">
-        <div className="rounded-3xl overflow-hidden shadow-soft">
+        <div className="overflow-hidden border-2 border-ink shadow-plate">
           <img src={maintenanceImg} alt="Técnico realizando manutenção em empilhadeira" className="w-full h-full object-cover" loading="lazy" width={1200} height={900} />
         </div>
         <div>
@@ -397,15 +387,14 @@ function WhyUs() {
           <p className="mt-4 text-ink-soft">
             Hoje são 18 anos de oficina e a equipe cresceu, mas o jeito de atender continua o mesmo: aparecer rápido e resolver de verdade.
           </p>
-          <div className="mt-8 grid sm:grid-cols-2 gap-5">
+          <dl className="mt-8 divide-y divide-ink/15 border-y border-ink/15">
             {bullets.map((b) => (
-              <div key={b.title} className="rounded-2xl border border-border p-5 bg-card hover:border-ember/40 transition-colors">
-                <b.icon className="h-6 w-6 text-ember" strokeWidth={1.75} />
-                <h3 className="mt-4 font-bold text-ink">{b.title}</h3>
-                <p className="mt-1 text-sm text-ink-soft leading-relaxed">{b.desc}</p>
+              <div key={b.title} className="grid sm:grid-cols-[14rem_1fr] gap-x-6 gap-y-1 py-4">
+                <dt className="font-display text-xl font-bold text-ink">{b.title}</dt>
+                <dd className="text-sm text-ink-soft leading-relaxed">{b.desc}</dd>
               </div>
             ))}
-          </div>
+          </dl>
         </div>
       </div>
     </section>
@@ -479,17 +468,18 @@ function TeamRow({ m, index }: { m: Member; index: number }) {
   const initials = m.name.split(" ").map((n) => n[0]).slice(0, 2).join("");
 
   return (
-    <div      className="site-container py-12 grid lg:grid-cols-2 gap-10 items-center"
+    <div
+      className="site-container py-12 grid lg:grid-cols-2 gap-10 items-center"
     >
       <div className={reversed ? "lg:order-2" : ""}>
         {m.img ? (
           <img
             src={m.img}
             alt={m.name}
-            className="aspect-square w-full max-w-sm mx-auto rounded-3xl object-cover shadow-soft"
+            className="aspect-square w-full max-w-sm mx-auto rounded-sm object-cover shadow-plate"
           />
         ) : (
-          <div className="aspect-square w-full max-w-sm mx-auto rounded-3xl bg-gradient-ember shadow-ember grid place-items-center">
+          <div className="aspect-square w-full max-w-sm mx-auto rounded-sm bg-amber shadow-plate grid place-items-center">
             <span className="text-6xl font-bold text-ink">{initials}</span>
           </div>
         )}
@@ -557,21 +547,20 @@ function LeadForm() {
 
   return (
     <section id="contato" className="py-14 sm:py-20 bg-cream relative overflow-hidden">
-      <div className="absolute -top-32 right-0 h-96 w-96 bg-gradient-ember opacity-20 rounded-full blur-3xl" />
       <div className="relative site-container grid lg:grid-cols-[1fr_1.1fr] gap-12 items-start">
         <div className="lg:sticky lg:top-24">
           <h2 className="text-4xl sm:text-5xl font-bold text-ink text-balance">Fale com a nossa equipe.</h2>
           <p className="mt-4 text-ink-soft">
             Preencha o formulário ou chame direto no WhatsApp. Sua mensagem chega organizada para o técnico responsável.
           </p>
-          <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-emerald-500/10 text-emerald-700 px-3 py-1.5 text-xs font-semibold">
+          <div className="mt-4 inline-flex items-center gap-2 border border-ink/25 text-ink px-3 py-1.5 text-xs font-semibold">
             <Clock className="h-3.5 w-3.5" /> Respondemos em até 1 hora no horário comercial
           </div>
 
           <div className="mt-8 space-y-4">
             <a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer"
-              className="flex items-center gap-4 rounded-2xl border border-border bg-card p-4 hover:border-ember/60 transition-colors">
-              <div className="grid h-12 w-12 place-items-center rounded-xl bg-emerald-500/15 text-emerald-600">
+              className="flex items-center gap-4 border border-ink/20 bg-card p-4 hover:border-ember/60 transition-colors">
+              <div className="grid h-12 w-12 place-items-center bg-ink text-cream">
                 <MessageCircle className="h-5 w-5" />
               </div>
               <div className="min-w-0">
@@ -579,8 +568,8 @@ function LeadForm() {
                 <div className="font-semibold text-ink">{WHATSAPP_DISPLAY}</div>
               </div>
             </a>
-            <div className="flex items-center gap-4 rounded-2xl border border-border bg-card p-4">
-              <div className="grid h-12 w-12 place-items-center rounded-xl bg-ember/15 text-ember">
+            <div className="flex items-center gap-4 border border-ink/20 bg-card p-4">
+              <div className="grid h-12 w-12 place-items-center bg-ink text-cream">
                 <Phone className="h-5 w-5" />
               </div>
               <div className="min-w-0">
@@ -588,8 +577,8 @@ function LeadForm() {
                 <div className="font-semibold text-ink">(85) 4002-8922</div>
               </div>
             </div>
-            <div className="flex items-center gap-4 rounded-2xl border border-border bg-card p-4">
-              <div className="grid h-12 w-12 place-items-center rounded-xl bg-amber/30 text-ink">
+            <div className="flex items-center gap-4 border border-ink/20 bg-card p-4">
+              <div className="grid h-12 w-12 place-items-center bg-ink text-cream">
                 <MapPin className="h-5 w-5" />
               </div>
               <div className="min-w-0">
@@ -600,7 +589,7 @@ function LeadForm() {
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="rounded-3xl bg-card border border-border p-6 sm:p-8 shadow-soft">
+        <form onSubmit={handleSubmit} className="bg-card border-2 border-ink p-6 sm:p-8 shadow-plate">
           <div className="grid sm:grid-cols-2 gap-4">
             <Field id="lead-nome" label="Nome completo *" value={form.nome} onChange={(v) => update("nome", v)} placeholder="Seu nome" />
             <Field id="lead-telefone" label="WhatsApp / Telefone *" value={form.telefone} onChange={(v) => update("telefone", v)} placeholder="(85) 99999-9999" type="tel" inputMode="tel" />
@@ -612,7 +601,7 @@ function LeadForm() {
               Tipo de serviço *
             </label>
             <Select value={form.tipoServico} onValueChange={(v) => update("tipoServico", v)}>
-              <SelectTrigger id="lead-tipo-servico" className="w-full h-auto rounded-xl border-input bg-background px-4 py-3 text-sm text-ink focus:ring-2 focus:ring-ember/40 focus:border-ember">
+              <SelectTrigger id="lead-tipo-servico" className="w-full h-auto rounded-sm border-input bg-background px-4 py-3 text-sm text-ink focus:ring-2 focus:ring-ember/40 focus:border-ember">
                 <SelectValue placeholder="Selecione..." />
               </SelectTrigger>
               <SelectContent>
@@ -631,13 +620,13 @@ function LeadForm() {
               rows={5}
               maxLength={1000}
               placeholder="Ex: Empilhadeira Toyota 2.5t parou de funcionar — preciso de diagnóstico e orçamento."
-              className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm text-ink placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ember/40 focus:border-ember resize-none"
+              className="w-full rounded-sm border border-input bg-background px-4 py-3 text-sm text-ink placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ember/40 focus:border-ember resize-none"
             />
           </div>
           <button
             type="submit"
             disabled={loading}
-            className="mt-5 w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-ember text-ink font-bold py-4 shadow-ember hover:scale-[1.01] transition-transform disabled:opacity-60"
+            className="mt-5 w-full inline-flex items-center justify-center gap-2 rounded-sm bg-amber text-ink font-bold py-4 shadow-plate hover:-translate-y-0.5 transition-transform disabled:opacity-60"
           >
             {loading ? "Enviando..." : <>Enviar solicitação <Send className="h-4 w-4" /></>}
           </button>
@@ -664,7 +653,7 @@ function Field({ id, label, value, onChange, placeholder, type = "text", inputMo
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         maxLength={255}
-        className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm text-ink placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ember/40 focus:border-ember"
+        className="w-full rounded-sm border border-input bg-background px-4 py-3 text-sm text-ink placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ember/40 focus:border-ember"
       />
     </div>
   );
@@ -687,12 +676,9 @@ function Testimonials() {
         </div>
         <div className="mt-12 grid md:grid-cols-3 gap-5">
           {items.map((t) => (
-            <figure key={t.name} className="rounded-3xl border border-border bg-card p-7 hover:shadow-soft transition-shadow flex flex-col justify-between">
-              <blockquote className="text-ink leading-relaxed">"{t.text}"</blockquote>
-              <figcaption className="mt-6 flex items-center gap-3 border-t border-border pt-5">
-                <div className="grid h-9 w-9 place-items-center rounded-full bg-amber/40 text-ink font-bold text-sm shrink-0">
-                  {t.name[0]}
-                </div>
+            <figure key={t.name} className="border-l-4 border-ember pl-6 py-2 flex flex-col justify-between">
+              <blockquote className="font-display text-2xl leading-snug text-ink">“{t.text}”</blockquote>
+              <figcaption className="mt-6">
                 <div>
                   <div className="font-semibold text-ink text-sm">{t.name}</div>
                   <div className="text-xs text-muted-foreground">{t.role}</div>
@@ -713,7 +699,7 @@ function Footer() {
       <div className="site-container py-16 grid md:grid-cols-[1.4fr_1fr_1fr] gap-10">
         <div>
           <div className="flex items-center gap-2.5">
-            <div className="grid h-10 w-10 place-items-center rounded-lg bg-gradient-ember">
+            <div className="grid h-10 w-10 place-items-center rounded-sm bg-amber">
               <Truck className="h-5 w-5 text-ink" strokeWidth={2.5} />
             </div>
             <div>
@@ -761,9 +747,9 @@ function FloatingWhatsapp() {
       href={`https://wa.me/${WHATSAPP_NUMBER}`}
       target="_blank" rel="noopener noreferrer"
       aria-label="Falar no WhatsApp"
-      className="fixed bottom-5 right-5 z-50 grid h-14 w-14 place-items-center rounded-full bg-emerald-500 text-white shadow-soft animate-pulse-ring hover:scale-110 transition-transform"
+      className="fixed bottom-5 right-5 z-50 inline-flex items-center gap-2 bg-ink text-cream px-4 py-3 text-sm font-bold border-2 border-cream shadow-plate hover:-translate-y-0.5 transition-transform animate-pulse-ring"
     >
-      <MessageCircle className="h-6 w-6" />
+      <MessageCircle className="h-5 w-5" /> <span className="hidden sm:inline">WhatsApp</span>
     </a>
   );
 }

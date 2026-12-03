@@ -73,7 +73,7 @@
 }
 
 :root {
-  --radius: 0.625rem;
+  --radius: 0.25rem;
   /* Joaquim Empilhadeiras — industrial */
   --background: oklch(0.98 0.004 38);
   --foreground: oklch(0.18 0.03 250);
@@ -103,8 +103,8 @@
 
   --gradient-ember: linear-gradient(135deg, oklch(0.68 0.22 38), oklch(0.82 0.17 78));
   --gradient-ink: linear-gradient(160deg, oklch(0.16 0.025 250), oklch(0.24 0.04 250));
-  --shadow-ember: 0 20px 50px -20px oklch(0.68 0.22 38 / 0.55);
-  --shadow-soft: 0 10px 30px -12px oklch(0.16 0.025 250 / 0.18);
+  --shadow-ember: 6px 6px 0 var(--ink);
+  --shadow-soft: 4px 4px 0 oklch(0.16 0.025 250 / 0.18);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -177,6 +177,7 @@
 @utility bg-gradient-ink { background-image: var(--gradient-ink); }
 @utility shadow-ember { box-shadow: var(--shadow-ember); }
 @utility shadow-soft { box-shadow: var(--shadow-soft); }
+@utility shadow-plate { box-shadow: 6px 6px 0 var(--ink); }
 
 @utility noise-bg {
   position: relative;
@@ -197,11 +198,10 @@
 @utility animate-float { animation: float-slow 6s ease-in-out infinite; }
 
 @keyframes pulse-ring {
-  0% { box-shadow: 0 0 0 0 oklch(0.7 0.2 142 / 0.5); }
-  70% { box-shadow: 0 0 0 18px oklch(0.7 0.2 142 / 0); }
-  100% { box-shadow: 0 0 0 0 oklch(0.7 0.2 142 / 0); }
+  0%, 100% { box-shadow: 4px 4px 0 var(--ember); }
+  50% { box-shadow: 4px 4px 0 var(--amber); }
 }
-@utility animate-pulse-ring { animation: pulse-ring 2s ease-out infinite; }
+@utility animate-pulse-ring { animation: pulse-ring 2.4s steps(2, jump-none) infinite; }
 
 /* Shared horizontal alignment across public pages. */
 .site-container { width: 100%; max-width: 80rem; margin-inline: auto; padding-inline: clamp(1rem, 4vw, 2rem); }
@@ -252,3 +252,7 @@ main section[id] { scroll-margin-top: 1rem; }
 .horizontal-site .animate-pulse-ring { bottom: 5rem; }
 @media (max-width: 639px) { .scroll-controls { justify-content: center; } .horizontal-panel #topo .site-container { gap: 1.5rem; } }
 @media (prefers-reduced-motion: no-preference) { .scroll-progress > span { transition: width .35s ease; } }
+
+/* Clique no menu: a tela entra de uma vez, sem rolar pelas outras. */
+@keyframes panel-jump { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) { .panel-jump { animation: panel-jump 380ms cubic-bezier(.22, 1, .36, 1) both; } }
