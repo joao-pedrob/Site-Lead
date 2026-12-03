@@ -198,12 +198,11 @@ function Nav({active}: {active: number}) {
   return <header className="sticky top-0 z-40 bg-background/95 backdrop-blur-md border-b border-border">
     <a href="#conteudo" className="sr-only focus:not-sr-only focus:block focus:p-3">Pular para o conteúdo</a>
     <div className="site-container flex min-h-20 items-center justify-between gap-4 py-3">
-      <a href="/#topo" onClick={() => setOpen(false)} className="flex min-w-0 items-center gap-3"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-sm bg-amber"><Truck className="h-5 w-5 text-ink" /></span><span className="font-display font-bold text-ink text-lg sm:text-xl leading-tight max-w-64">Manutenção elétrica e a combustão</span></a>
+      <a href="/#topo" onClick={() => setOpen(false)} className="flex min-w-0 items-center gap-3"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-sm bg-ember"><Truck className="h-5 w-5 text-ink" /></span><span className="font-display font-bold text-ink text-lg sm:text-xl leading-tight max-w-64">Manutenção elétrica e a combustão</span></a>
       <nav aria-label="Navegação principal" className="hidden md:flex items-center gap-6 text-sm font-semibold">{pages.map(p => { const on = active >= p.range[0] && active <= p.range[1]; return <a key={p.to} href={p.to} aria-current={on ? 'page' : undefined} className={'py-2 border-b-2 transition-colors hover:text-ember ' + (on ? 'border-ember text-ink' : 'border-transparent text-ink-soft')}>{p.label}</a>; })}</nav>
       <a href={'https://wa.me/' + WHATSAPP_NUMBER} target="_blank" rel="noopener noreferrer" className="hidden lg:inline-flex items-center gap-2 rounded-sm bg-ink text-cream px-4 py-2 text-sm font-semibold"><MessageCircle className="h-4 w-4" /> WhatsApp</a>
       <button type="button" aria-label={open ? 'Fechar menu' : 'Abrir menu'} aria-expanded={open} aria-controls="menu-mobile" onClick={() => setOpen(!open)} className="md:hidden rounded-sm border border-border p-3 shrink-0">{open ? 'Fechar' : 'Menu'}</button>
     </div>
-    <div className="hazard h-1.5" aria-hidden="true" />
     {open && <nav id="menu-mobile" aria-label="Navegação no celular" className="site-container md:hidden flex flex-col pb-4">{pages.map(p => <a key={p.to} href={p.to} onClick={() => setOpen(false)} className="rounded-sm px-3 py-3 font-semibold hover:bg-muted">{p.label}</a>)}</nav>}
   </header>;
 }
@@ -228,18 +227,19 @@ function Hero() {
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer"
-              className="group inline-flex items-center gap-2 rounded-sm bg-amber text-ink px-6 py-3.5 text-sm font-semibold shadow-plate hover:-translate-y-0.5 transition-transform">
+              className="group inline-flex items-center gap-2 rounded-sm bg-ember text-ink px-6 py-3.5 text-sm font-bold hover:-translate-y-0.5 transition-transform">
               <MessageCircle className="h-4 w-4" /> Falar no WhatsApp
             </a>
-            <a href="/#contato" className="group inline-flex items-center gap-2 rounded-sm border border-ink/15 text-ink px-6 py-3.5 text-sm font-semibold hover:bg-ink/5 transition-colors">
+            <a href="/#contato" className="group inline-flex items-center gap-2 rounded-sm border-2 border-ink text-ink px-6 py-3.5 text-sm font-bold hover:bg-ink hover:text-white transition-colors">
               Solicitar orçamento
               <ArrowRight className="h-4 w-4 group-hover:translate-x-0.5 transition-transform" />
             </a>
           </div>
         </div>
         <div className="relative">
-          <div className="relative aspect-[4/3] overflow-hidden border-2 border-ink shadow-[8px_8px_0_var(--steel)]">
+          <div className="relative aspect-[4/3] overflow-hidden [clip-path:polygon(0_0,100%_0,100%_84%,88%_100%,0_100%)]">
             <img src={heroImg} alt="Empilhadeira laranja em galpão iluminado" className="h-full w-full object-cover" width={1600} height={1200} />
+            <div className="absolute bottom-0 left-0 inline-flex items-center gap-2 bg-ember px-4 py-3 font-display text-lg font-bold uppercase tracking-wide text-ink"><Clock className="h-5 w-5" /> Resposta em até 1 hora</div>
           </div>
         </div>
       </div>
@@ -251,13 +251,13 @@ function Hero() {
 function LogosStrip() {
   const brands = ["Toyota", "Hyster", "Yale", "Linde", "Still", "Crown"];
   return (
-    <section className="bg-amber text-ink">
-      <div className="hazard h-2" aria-hidden="true" />
+    <section className="bg-ink text-white">
+      <div className="h-1 bg-ember" aria-hidden="true" />
       <div className="site-container py-8 flex flex-wrap items-center justify-between gap-x-8 gap-y-4" style={{paddingRight: "max(6.5rem, 4vw)"}}>
-        <span className="text-xs font-semibold uppercase tracking-[0.18em] text-ink">Trabalhamos com</span>
+        <span className="text-xs font-semibold uppercase tracking-[0.18em] text-white/60">Trabalhamos com</span>
         <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
           {brands.map((b) => (
-            <span key={b} className="font-display text-xl font-bold text-ink hover:text-steel transition-colors">{b}</span>
+            <span key={b} className="font-display text-xl font-bold text-white hover:text-ember transition-colors">{b}</span>
           ))}
         </div>
       </div>
@@ -286,9 +286,9 @@ function Services() {
       img: maintenanceImg,
     },
   ];
-  const tones = [{ bar: "border-ember", num: "text-ember" }, { bar: "border-amber", num: "text-steel" }, { bar: "border-leaf", num: "text-leaf" }];
+  const tones = [{ bar: "border-ember", num: "text-ember" }, { bar: "border-ember", num: "text-ember" }, { bar: "border-ember", num: "text-ember" }];
   return (
-    <section id="servicos" className="py-14 sm:py-20 bg-steel text-cream">
+    <section id="servicos" className="py-14 sm:py-20 bg-ink text-white">
       <div className="site-container">
         <div className="max-w-2xl">
           <h2 className="text-4xl sm:text-5xl font-bold text-cream text-balance">
@@ -303,7 +303,7 @@ function Services() {
           {items.map((it, i) => (
             <article
               key={it.title}
-              className={`group relative overflow-hidden border-t-4 ${tones[i].bar} bg-card p-7 hover:shadow-[6px_6px_0_var(--amber)] transition-shadow duration-300`}
+              className={`group relative overflow-hidden border-t-4 ${tones[i].bar} bg-white/[0.05] p-7 hover:bg-white/[0.09] transition-colors duration-300`}
             >
               {it.img && (
                 <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
@@ -314,12 +314,12 @@ function Services() {
               <div className="relative">
                 <div className="flex items-baseline justify-between">
                   <span className={`font-display text-5xl font-bold ${tones[i].num} group-hover:text-amber`}>{String(i + 1).padStart(2, "0")}</span>
-                  <span className="font-mono text-[11px] uppercase tracking-wider text-ink-soft group-hover:text-cream/80">{it.tag}</span>
+                  <span className="font-mono text-[11px] uppercase tracking-wider text-white/60">{it.tag}</span>
                 </div>
-                <h3 className={`mt-5 text-xl font-bold text-ink transition-colors ${it.img ? "group-hover:text-cream" : ""}`}>
+                <h3 className={`mt-5 text-xl font-bold text-white transition-colors ${it.img ? "group-hover:text-cream" : ""}`}>
                   {it.title}
                 </h3>
-                <p className={`mt-2 text-sm text-ink-soft transition-colors leading-relaxed ${it.img ? "group-hover:text-cream/80" : ""}`}>
+                <p className={`mt-2 text-sm text-white/70 transition-colors leading-relaxed ${it.img ? "group-hover:text-cream/80" : ""}`}>
                   {it.desc}
                 </p>
                 <a href="/#contato" className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-ember group-hover:text-amber">
@@ -343,7 +343,7 @@ function HowItWorks() {
     { n: "04", title: "Realizamos o serviço", desc: "Entrega da peça ou atendimento técnico no local combinado." },
   ];
   return (
-    <section id="como-funciona" className="py-14 sm:py-20 bg-amber text-ink relative overflow-hidden">
+    <section id="como-funciona" className="py-14 sm:py-20 bg-ember text-ink relative overflow-hidden">
       <div className="relative site-container">
         <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
           <div>
@@ -351,16 +351,16 @@ function HowItWorks() {
               Quatro passos. Direto ao ponto.
             </h2>
           </div>
-          <p className="text-ink/80 max-w-md">
+          <p className="text-ink max-w-md">
             Sem cadastros complicados, sem espera. Do primeiro contato à máquina rodando.
           </p>
         </div>
         <div className="mt-14 grid md:grid-cols-2 lg:grid-cols-4 gap-6">
           {steps.map((s) => (
             <div key={s.n} className="relative border-t-2 border-ink pt-4">
-              <div className="font-display text-6xl font-bold text-steel">{s.n}</div>
+              <div className="font-display text-6xl font-bold text-ink">{s.n}</div>
               <h3 className="mt-3 text-xl font-bold">{s.title}</h3>
-              <p className="mt-2 text-sm text-ink/80 leading-relaxed">{s.desc}</p>
+              <p className="mt-2 text-sm text-ink leading-relaxed">{s.desc}</p>
             </div>
           ))}
         </div>
@@ -380,7 +380,7 @@ function WhyUs() {
   return (
     <section id="diferenciais" className="py-14 sm:py-20">
       <div className="site-container grid lg:grid-cols-2 gap-12 items-center">
-        <div className="overflow-hidden border-2 border-ink shadow-[8px_8px_0_var(--ember)]">
+        <div className="overflow-hidden [clip-path:polygon(0_0,100%_0,100%_100%,12%_100%,0_88%)]">
           <img src={maintenanceImg} alt="Técnico realizando manutenção em empilhadeira" className="w-full h-full object-cover" loading="lazy" width={1200} height={900} />
         </div>
         <div>
@@ -390,10 +390,10 @@ function WhyUs() {
           <p className="mt-4 text-ink-soft">
             Hoje são 18 anos de oficina e a equipe cresceu, mas o jeito de atender continua o mesmo: aparecer rápido e resolver de verdade.
           </p>
-          <dl className="mt-8 divide-y divide-steel/25 border-y border-steel/25">
+          <dl className="mt-8 divide-y divide-ink/15 border-y border-ink/15">
             {bullets.map((b) => (
               <div key={b.title} className="grid sm:grid-cols-[14rem_1fr] gap-x-6 gap-y-1 py-4">
-                <dt className="font-display text-xl font-bold text-steel">{b.title}</dt>
+                <dt className="font-display text-xl font-bold text-ink">{b.title}</dt>
                 <dd className="text-sm text-ink-soft leading-relaxed">{b.desc}</dd>
               </div>
             ))}
@@ -468,7 +468,7 @@ function Team() {
 
 function TeamRow({ m, index }: { m: Member; index: number }) {
   const reversed = index % 2 === 1;
-  const tones = ["bg-amber text-ink", "bg-steel text-cream", "bg-ember text-ink", "bg-leaf text-cream", "bg-steel-deep text-amber"];
+  const tones = ["bg-ink text-ember", "bg-ember text-ink", "bg-ink text-white", "bg-ember text-ink", "bg-ink text-ember"];
   const initials = m.name.split(" ").map((n) => n[0]).slice(0, 2).join("");
 
   return (
@@ -480,10 +480,10 @@ function TeamRow({ m, index }: { m: Member; index: number }) {
           <img
             src={m.img}
             alt={m.name}
-            className="aspect-square w-full max-w-sm mx-auto rounded-sm object-cover shadow-plate"
+            className="aspect-square w-full max-w-sm mx-auto rounded-sm object-cover"
           />
         ) : (
-          <div className={`aspect-square w-full max-w-sm mx-auto rounded-sm ${tones[index % tones.length]} shadow-plate grid place-items-center`}>
+          <div className={`aspect-square w-full max-w-sm mx-auto rounded-sm ${tones[index % tones.length]} grid place-items-center`}>
             <span className="text-6xl font-bold">{initials}</span>
           </div>
         )}
@@ -550,7 +550,7 @@ function LeadForm() {
   }
 
   return (
-    <section id="contato" className="py-14 sm:py-20 bg-steel-deep text-cream relative overflow-hidden">
+    <section id="contato" className="py-14 sm:py-20 bg-ink text-white relative overflow-hidden">
       <div className="relative site-container grid lg:grid-cols-[1fr_1.1fr] gap-12 items-start">
         <div className="lg:sticky lg:top-24">
           <h2 className="text-4xl sm:text-5xl font-bold text-cream text-balance">Fale com a nossa equipe.</h2>
@@ -564,7 +564,7 @@ function LeadForm() {
           <div className="mt-8 space-y-4">
             <a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer"
               className="flex items-center gap-4 border border-ink/20 bg-card p-4 hover:border-ember/60 transition-colors">
-              <div className="grid h-12 w-12 place-items-center bg-leaf text-cream">
+              <div className="grid h-12 w-12 place-items-center bg-ember text-ink">
                 <MessageCircle className="h-5 w-5" />
               </div>
               <div className="min-w-0">
@@ -582,7 +582,7 @@ function LeadForm() {
               </div>
             </div>
             <div className="flex items-center gap-4 border border-ink/20 bg-card p-4">
-              <div className="grid h-12 w-12 place-items-center bg-amber text-ink">
+              <div className="grid h-12 w-12 place-items-center bg-ember text-ink">
                 <MapPin className="h-5 w-5" />
               </div>
               <div className="min-w-0">
@@ -593,7 +593,7 @@ function LeadForm() {
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="bg-card border-2 border-amber p-6 sm:p-8 shadow-[8px_8px_0_var(--amber)]">
+        <form onSubmit={handleSubmit} className="bg-card border-t-4 border-ember p-6 sm:p-8">
           <div className="grid sm:grid-cols-2 gap-4">
             <Field id="lead-nome" label="Nome completo *" value={form.nome} onChange={(v) => update("nome", v)} placeholder="Seu nome" />
             <Field id="lead-telefone" label="WhatsApp / Telefone *" value={form.telefone} onChange={(v) => update("telefone", v)} placeholder="(85) 99999-9999" type="tel" inputMode="tel" />
@@ -630,7 +630,7 @@ function LeadForm() {
           <button
             type="submit"
             disabled={loading}
-            className="mt-5 w-full inline-flex items-center justify-center gap-2 rounded-sm bg-amber text-ink font-bold py-4 shadow-plate hover:-translate-y-0.5 transition-transform disabled:opacity-60"
+            className="mt-5 w-full inline-flex items-center justify-center gap-2 rounded-sm bg-ember text-ink font-bold py-4 hover:-translate-y-0.5 transition-transform disabled:opacity-60"
           >
             {loading ? "Enviando..." : <>Enviar solicitação <Send className="h-4 w-4" /></>}
           </button>
@@ -670,23 +670,23 @@ function Testimonials() {
     { name: "Patrícia L.", role: "Indústria Norte", text: "Plano preventivo mudou nossa operação. Zero parada nos últimos 6 meses." },
     { name: "Eduardo S.", role: "Centro de Distribuição", text: "Preço justo, peça original e nota fiscal. Atendimento humano, sem robô." },
   ];
-  const bars = ["border-ember", "border-steel", "border-leaf"];
+  const bars = ["border-ember", "border-ember", "border-ember"];
   return (
-    <section className="py-14 sm:py-20 bg-mist">
+    <section className="py-14 sm:py-20 bg-ink text-white">
       <div className="site-container">
         <div className="max-w-2xl">
-          <h2 className="text-4xl sm:text-5xl font-bold text-ink text-balance">
+          <h2 className="text-4xl sm:text-5xl font-bold text-white text-balance">
             O que os clientes dizem.
           </h2>
         </div>
         <div className="mt-12 grid md:grid-cols-3 gap-5">
           {items.map((t, i) => (
             <figure key={t.name} className={`border-l-4 ${bars[i]} pl-6 py-2 flex flex-col justify-between`}>
-              <blockquote className="font-display text-2xl leading-snug text-ink">“{t.text}”</blockquote>
+              <blockquote className="font-display text-2xl leading-snug text-white">“{t.text}”</blockquote>
               <figcaption className="mt-6">
                 <div>
-                  <div className="font-semibold text-ink text-sm">{t.name}</div>
-                  <div className="text-xs text-muted-foreground">{t.role}</div>
+                  <div className="font-semibold text-white text-sm">{t.name}</div>
+                  <div className="text-xs text-white/60">{t.role}</div>
                 </div>
               </figcaption>
             </figure>
@@ -704,7 +704,7 @@ function Footer() {
       <div className="site-container py-16 grid md:grid-cols-[1.4fr_1fr_1fr] gap-10">
         <div>
           <div className="flex items-center gap-2.5">
-            <div className="grid h-10 w-10 place-items-center rounded-sm bg-amber">
+            <div className="grid h-10 w-10 place-items-center rounded-sm bg-ember">
               <Truck className="h-5 w-5 text-ink" strokeWidth={2.5} />
             </div>
             <div>
@@ -752,7 +752,7 @@ function FloatingWhatsapp() {
       href={`https://wa.me/${WHATSAPP_NUMBER}`}
       target="_blank" rel="noopener noreferrer"
       aria-label="Falar no WhatsApp"
-      className="fixed bottom-5 right-5 z-50 inline-flex items-center gap-2 bg-leaf text-cream px-4 py-3 text-sm font-bold border-2 border-cream shadow-plate hover:-translate-y-0.5 transition-transform animate-pulse-ring"
+      className="fixed bottom-20 right-5 z-50 inline-flex items-center gap-2 bg-ink text-white px-4 py-3 text-sm font-bold border-2 border-ember hover:-translate-y-0.5 transition-transform"
     >
       <MessageCircle className="h-5 w-5" /> <span className="hidden sm:inline">WhatsApp</span>
     </a>

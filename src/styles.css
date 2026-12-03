@@ -70,17 +70,13 @@
   --color-ember: var(--ember);
   --color-amber: var(--amber);
   --color-cream: var(--cream);
-  --color-steel: var(--steel);
-  --color-steel-deep: var(--steel-deep);
-  --color-mist: var(--mist);
-  --color-leaf: var(--leaf);
 }
 
 :root {
   --radius: 0.25rem;
   /* Joaquim Empilhadeiras — industrial */
-  --background: oklch(0.98 0.004 38);
-  --foreground: oklch(0.18 0.03 250);
+  --background: oklch(0.99 0.002 60);
+  --foreground: oklch(0.15 0.005 60);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.18 0.03 250);
   --popover: oklch(1 0 0);
@@ -89,25 +85,21 @@
   --primary-foreground: oklch(0.15 0.02 250);
   --secondary: oklch(0.22 0.04 250);
   --secondary-foreground: oklch(0.98 0.005 80);
-  --muted: oklch(0.95 0.012 80);
-  --muted-foreground: oklch(0.45 0.03 250);
+  --muted: oklch(0.96 0.003 60);
+  --muted-foreground: oklch(0.45 0.006 60);
   --accent: oklch(0.82 0.16 85);
   --accent-foreground: oklch(0.15 0.02 250);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(0.9 0.015 80);
-  --input: oklch(0.92 0.012 80);
+  --border: oklch(0.9 0.003 60);
+  --input: oklch(0.93 0.003 60);
   --ring: oklch(0.72 0.19 50);
 
-  --ink: oklch(0.16 0.025 250);
-  --ink-soft: oklch(0.28 0.035 250);
-  --ember: oklch(0.68 0.22 38);
-  --amber: oklch(0.82 0.17 78);
-  --cream: oklch(0.97 0.018 85);
-  --steel: oklch(0.42 0.09 250);
-  --steel-deep: oklch(0.27 0.06 255);
-  --mist: oklch(0.94 0.025 235);
-  --leaf: oklch(0.48 0.11 155);
+  --ink: oklch(0.15 0.005 60);
+  --ink-soft: oklch(0.34 0.006 60);
+  --ember: oklch(0.70 0.20 48);
+  --amber: oklch(0.80 0.16 65);
+  --cream: oklch(0.975 0.003 80);
 
   --gradient-ember: linear-gradient(135deg, oklch(0.68 0.22 38), oklch(0.82 0.17 78));
   --gradient-ink: linear-gradient(160deg, oklch(0.16 0.025 250), oklch(0.24 0.04 250));
@@ -264,6 +256,3 @@ main section[id] { scroll-margin-top: 1rem; }
 /* Clique no menu: a tela entra de uma vez, sem rolar pelas outras. */
 @keyframes panel-jump { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: no-preference) { .panel-jump { animation: panel-jump 380ms cubic-bezier(.22, 1, .36, 1) both; } }
-
-/* Faixa de sinalização industrial. */
-.hazard { background: repeating-linear-gradient(-45deg, var(--amber) 0 12px, var(--ink) 12px 24px); }
